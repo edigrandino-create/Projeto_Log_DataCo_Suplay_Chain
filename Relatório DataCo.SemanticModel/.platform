@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "Relatório DataCo"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "dcadef09-af4b-4ec3-b557-c9efde9865bf"
+  }
+}

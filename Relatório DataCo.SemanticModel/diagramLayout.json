@@ -1,0 +1,99 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 358.79158141935039,
+            "y": 600.466947060833
+          },
+          "nodeIndex": "dCliente",
+          "nodeLineageTag": "29225558-17af-41b5-98c9-533f603648f4",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 160,
+            "y": 144.99144051666326
+          },
+          "nodeIndex": "dGeografia",
+          "nodeLineageTag": "c5da648e-0281-4043-9680-0778977ecec0",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 559.47472175150347,
+            "y": 49.5
+          },
+          "nodeIndex": "dProduto",
+          "nodeLineageTag": "e766f36f-df0a-44ba-84ad-f8c81075161e",
+          "size": {
+            "height": 162,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 457.56072103692986,
+            "y": 248.71419448242136
+          },
+          "nodeIndex": "fVendas",
+          "nodeLineageTag": "b20458d9-7179-4e48-835e-27ad86e032bb",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 756.47472175150347,
+            "y": 488.98347353041652
+          },
+          "nodeIndex": "dCalendario",
+          "nodeLineageTag": "69d85000-3101-46c8-91d9-ccaf2e367a2e",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 880.47472175150347,
+            "y": 267.98347353041652
+          },
+          "nodeIndex": "Medidas",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "Todas as tabelas",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "Todas as tabelas",
+  "defaultDiagram": "Todas as tabelas"
+}

@@ -1,0 +1,80 @@
+table dGeografia
+	lineageTag: c5da648e-0281-4043-9680-0778977ecec0
+
+	column market
+		dataType: string
+		lineageTag: 8badc7a9-05b5-4711-ae97-7d17eb0cbebf
+		summarizeBy: none
+		sourceColumn: market
+
+		annotation SummarizationSetBy = Automatic
+
+	column order_city
+		dataType: string
+		lineageTag: 7d26c270-d588-4638-8495-127b89898a37
+		summarizeBy: none
+		sourceColumn: order_city
+
+		annotation SummarizationSetBy = Automatic
+
+	column order_country
+		dataType: string
+		lineageTag: a0bb9f55-ae1a-4b3d-90da-9a3506df8072
+		summarizeBy: none
+		sourceColumn: order_country
+
+		annotation SummarizationSetBy = Automatic
+
+	column order_region
+		dataType: string
+		lineageTag: 4566ce8f-5b59-4b0d-97ec-a5274328dd25
+		summarizeBy: none
+		sourceColumn: order_region
+
+		annotation SummarizationSetBy = Automatic
+
+	column order_state
+		dataType: string
+		lineageTag: 0ea87050-56d8-4990-821d-ab66128884ff
+		summarizeBy: none
+		sourceColumn: order_state
+
+		annotation SummarizationSetBy = Automatic
+
+	column ID_Localidade
+		dataType: string
+		lineageTag: 51922513-39db-414d-a6ef-55a5c52b5ab0
+		summarizeBy: none
+		sourceColumn: ID_Localidade
+
+		annotation SummarizationSetBy = Automatic
+
+	column Índice
+		dataType: int64
+		formatString: 0
+		lineageTag: 52806c25-dd19-4847-85bb-5ccea8db801f
+		summarizeBy: none
+		sourceColumn: Índice
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dGeografia = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents("C:\Users\edigr\Downloads\DataCoSupplyChain_LIMPO.csv"),[Delimiter=",", Columns=44, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+				    #"Cabeçalhos Promovidos" = Table.PromoteHeaders(Fonte, [PromoteAllScalars=true]),
+				    #"Tipo Alterado" = Table.TransformColumnTypes(#"Cabeçalhos Promovidos",{{"payment_type", type text}, {"shipping_days_real", Int64.Type}, {"shipping_days_scheduled", Int64.Type}, {"benefit_per_order", Int64.Type}, {"sales_per_customer", Int64.Type}, {"delivery_status", type text}, {"late_delivery_risk", type logical}, {"category_id", Int64.Type}, {"category_name", type text}, {"customer_city", type text}, {"customer_country", type text}, {"customer_first_name", type text}, {"customer_id", Int64.Type}, {"customer_segment", type text}, {"customer_state", type text}, {"customer_street", type text}, {"department_id", Int64.Type}, {"department_name", type text}, {"latitude", Int64.Type}, {"longitude", Int64.Type}, {"market", type text}, {"order_city", type text}, {"order_country", type text}, {"order_customer_id", Int64.Type}, {"order_date", type date}, {"order_id", Int64.Type}, {"item_discount", Int64.Type}, {"item_discount_rate", Int64.Type}, {"item_product_price", Int64.Type}, {"item_profit_ratio", Int64.Type}, {"item_quantity", Int64.Type}, {"sales", Int64.Type}, {"item_total", Int64.Type}, {"order_profit", Int64.Type}, {"order_region", type text}, {"order_state", type text}, {"order_status", type text}, {"product_card_id", Int64.Type}, {"product_category_id", Int64.Type}, {"product_name", type text}, {"product_price", Int64.Type}, {"shipping_date", type date}, {"shipping_mode", type text}, {"delivery_delay_days", Int64.Type}}),
+				    #"Colunas Removidas" = Table.RemoveColumns(#"Tipo Alterado",{"payment_type", "customer_street", "customer_state", "item_product_price", "item_profit_ratio", "order_status", "product_category_id", "customer_city", "customer_country", "latitude", "longitude", "order_customer_id", "delivery_status"}),
+				    #"Personalização Adicionada" = Table.AddColumn(#"Colunas Removidas", "ID_Localidade", each [order_city] & "-" & [order_state]),
+				    #"Outras Colunas Removidas" = Table.SelectColumns(#"Personalização Adicionada",{"market", "order_city", "order_country", "order_region", "order_state", "ID_Localidade"}),
+				    #"Duplicatas Removidas" = Table.Distinct(#"Outras Colunas Removidas", {"ID_Localidade"}),
+				    #"Duplicatas Removidas1" = Table.Distinct(#"Duplicatas Removidas", {"ID_Localidade"}),
+				    #"Índice Adicionado" = Table.AddIndexColumn(#"Duplicatas Removidas1", "Índice", 1, 1, Int64.Type)
+				in
+				    #"Índice Adicionado"
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Table
+

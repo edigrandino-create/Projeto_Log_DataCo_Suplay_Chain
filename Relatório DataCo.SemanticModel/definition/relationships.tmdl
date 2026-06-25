@@ -1,0 +1,21 @@
+relationship AutoDetected_e27cb2cb-049a-4ffb-8e14-3f825328afc8
+	fromColumn: fVendas.customer_id
+	toColumn: dCliente.customer_id
+
+relationship AutoDetected_eb149ab0-1b63-4f58-a99a-561989d98a1c
+	fromColumn: fVendas.product_card_id
+	toColumn: dProduto.product_card_id
+
+relationship c8b247f0-8154-4191-aaa9-5b6346ed1a2f
+	joinOnDateBehavior: datePartOnly
+	fromColumn: dCalendario.Date
+	toColumn: LocalDateTable_8da470b0-9ba8-4ec8-a7a2-77b40a5137eb.Date
+
+relationship AutoDetected_7f261063-8cc7-476f-847c-e5077d23ffea
+	fromColumn: fVendas.Índice
+	toColumn: dGeografia.Índice
+
+relationship f9156f85-314a-0178-fdcd-e66c500e3148
+	fromColumn: fVendas.order_date
+	toColumn: dCalendario.Date
+

@@ -1,0 +1,46 @@
+table dCliente
+	lineageTag: 29225558-17af-41b5-98c9-533f603648f4
+
+	column customer_first_name
+		dataType: string
+		lineageTag: b90108bb-dacf-4bbe-aff4-a02726ee1521
+		summarizeBy: none
+		sourceColumn: customer_first_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 2fe2033f-9e6c-477f-8614-1e39e48dcddb
+		summarizeBy: none
+		sourceColumn: customer_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_segment
+		dataType: string
+		lineageTag: cb62025f-19e3-4b4f-8acf-a7643a45194d
+		summarizeBy: none
+		sourceColumn: customer_segment
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dCliente = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents("C:\Users\edigr\Downloads\DataCoSupplyChain_LIMPO.csv"),[Delimiter=",", Columns=44, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+				    #"Cabeçalhos Promovidos" = Table.PromoteHeaders(Fonte, [PromoteAllScalars=true]),
+				    #"Tipo Alterado" = Table.TransformColumnTypes(#"Cabeçalhos Promovidos",{{"payment_type", type text}, {"shipping_days_real", Int64.Type}, {"shipping_days_scheduled", Int64.Type}, {"benefit_per_order", Int64.Type}, {"sales_per_customer", Int64.Type}, {"delivery_status", type text}, {"late_delivery_risk", type logical}, {"category_id", Int64.Type}, {"category_name", type text}, {"customer_city", type text}, {"customer_country", type text}, {"customer_first_name", type text}, {"customer_id", Int64.Type}, {"customer_segment", type text}, {"customer_state", type text}, {"customer_street", type text}, {"department_id", Int64.Type}, {"department_name", type text}, {"latitude", Int64.Type}, {"longitude", Int64.Type}, {"market", type text}, {"order_city", type text}, {"order_country", type text}, {"order_customer_id", Int64.Type}, {"order_date", type date}, {"order_id", Int64.Type}, {"item_discount", Int64.Type}, {"item_discount_rate", Int64.Type}, {"item_product_price", Int64.Type}, {"item_profit_ratio", Int64.Type}, {"item_quantity", Int64.Type}, {"sales", Int64.Type}, {"item_total", Int64.Type}, {"order_profit", Int64.Type}, {"order_region", type text}, {"order_state", type text}, {"order_status", type text}, {"product_card_id", Int64.Type}, {"product_category_id", Int64.Type}, {"product_name", type text}, {"product_price", Int64.Type}, {"shipping_date", type date}, {"shipping_mode", type text}, {"delivery_delay_days", Int64.Type}}),
+				    #"Colunas Removidas" = Table.RemoveColumns(#"Tipo Alterado",{"payment_type", "customer_street", "customer_state", "item_product_price", "item_profit_ratio", "order_status", "product_category_id", "customer_city", "customer_country", "latitude", "longitude", "order_customer_id", "delivery_status"}),
+				    #"Personalização Adicionada" = Table.AddColumn(#"Colunas Removidas", "ID_Localidade", each [order_city] & "-" & [order_state]),
+				    #"Outras Colunas Removidas" = Table.SelectColumns(#"Personalização Adicionada",{"customer_first_name", "customer_id", "customer_segment"}),
+				    #"Duplicatas Removidas" = Table.Distinct(#"Outras Colunas Removidas", {"customer_id"})
+				in
+				    #"Duplicatas Removidas"
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Table
+

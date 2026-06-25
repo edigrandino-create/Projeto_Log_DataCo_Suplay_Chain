@@ -1,0 +1,128 @@
+table fVendas
+	lineageTag: b20458d9-7179-4e48-835e-27ad86e032bb
+
+	column shipping_days_real
+		dataType: int64
+		formatString: 0
+		lineageTag: 0e7f7e03-ed88-4d6a-a3ee-2eb20d1dd6c2
+		summarizeBy: sum
+		sourceColumn: shipping_days_real
+
+		annotation SummarizationSetBy = Automatic
+
+	column shipping_days_scheduled
+		dataType: int64
+		formatString: 0
+		lineageTag: 3cf3a4a2-302a-4856-a430-05e365ea38d8
+		summarizeBy: sum
+		sourceColumn: shipping_days_scheduled
+
+		annotation SummarizationSetBy = Automatic
+
+	column late_delivery_risk
+		dataType: string
+		lineageTag: b249eb59-b60e-4eab-b1f8-f229d74ee833
+		summarizeBy: none
+		sourceColumn: late_delivery_risk
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_id
+		dataType: string
+		lineageTag: 6a08bece-cb10-44d4-83e6-fc88785d09f6
+		summarizeBy: none
+		sourceColumn: customer_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column order_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 968cfe9c-d460-448d-a15d-0c03eedd5b3f
+		summarizeBy: none
+		sourceColumn: order_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column order_id
+		dataType: string
+		lineageTag: 68de2645-3782-4e5d-9525-34480870b5da
+		summarizeBy: none
+		sourceColumn: order_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_card_id
+		dataType: string
+		lineageTag: fe795101-45e9-4720-9d3a-6ffbd7fb04cc
+		summarizeBy: none
+		sourceColumn: product_card_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column shipping_date
+		dataType: string
+		lineageTag: 02c693af-3c4a-4120-a616-e75a8af12f7b
+		summarizeBy: none
+		sourceColumn: shipping_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column shipping_mode
+		dataType: string
+		lineageTag: eccb2b5d-3cab-4f01-963a-a5c3d5de5315
+		summarizeBy: none
+		sourceColumn: shipping_mode
+
+		annotation SummarizationSetBy = Automatic
+
+	column delivery_delay_days
+		dataType: int64
+		formatString: 0
+		lineageTag: fd1d232d-fce0-492e-b0f5-8b06d954f005
+		summarizeBy: sum
+		sourceColumn: delivery_delay_days
+
+		annotation SummarizationSetBy = Automatic
+
+	column Índice
+		dataType: int64
+		formatString: 0
+		lineageTag: 0bf9b884-3265-42d8-a705-afca79d74bb3
+		summarizeBy: none
+		sourceColumn: Índice
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fVendas = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents("C:\Users\edigr\Downloads\DataCoSupplyChain_LIMPO.csv"),[Delimiter=",", Columns=44, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+				    #"Cabeçalhos Promovidos" = Table.PromoteHeaders(Fonte, [PromoteAllScalars=true]),
+				    #"Colunas Removidas" = Table.RemoveColumns(#"Cabeçalhos Promovidos",{"payment_type", "customer_street", "customer_state", "item_product_price", "item_profit_ratio", "order_status", "product_category_id", "customer_city", "customer_country", "latitude", "longitude", "order_customer_id", "delivery_status"}),
+				    #"Personalização Adicionada" = Table.AddColumn(#"Colunas Removidas", "ID_Localidade", each [order_city] & "-" & [order_state]),
+				    #"Outras Colunas Removidas" = Table.SelectColumns(#"Personalização Adicionada",{"shipping_days_real", "shipping_days_scheduled", "benefit_per_order", "sales_per_customer", "late_delivery_risk", "customer_id", "order_date", "order_id", "item_discount", "item_discount_rate", "item_quantity", "sales", "item_total", "order_profit", "product_card_id", "shipping_date", "shipping_mode", "delivery_delay_days", "ID_Localidade"}),
+				    #"Consultas Mescladas" = Table.NestedJoin(#"Outras Colunas Removidas", {"ID_Localidade"}, dGeografia, {"ID_Localidade"}, "dGeografia", JoinKind.LeftOuter),
+				    #"Tipo Alterado" = Table.TransformColumnTypes(#"Consultas Mescladas",{{"sales", Currency.Type}}),
+				    #"Coluna dividida" = Table.TransformColumns(#"Tipo Alterado", {{"sales", each _ / 1000000, Currency.Type}}),
+				    #"Tipo Alterado1" = Table.TransformColumnTypes(#"Coluna dividida",{{"benefit_per_order", Currency.Type}, {"sales_per_customer", Currency.Type}, {"item_discount", Currency.Type}, {"item_discount_rate", Currency.Type}, {"item_total", Currency.Type}, {"order_profit", Currency.Type}}),
+				    #"Coluna dividida1" = Table.TransformColumns(#"Tipo Alterado1", {{"order_profit", each _ / 1000000, Currency.Type}}),
+				    #"Coluna dividida2" = Table.TransformColumns(#"Coluna dividida1", {{"item_total", each _ / 1000000, Currency.Type}}),
+				    #"Coluna dividida3" = Table.TransformColumns(#"Coluna dividida2", {{"item_discount_rate", each _ / 1000000, Currency.Type}}),
+				    #"Coluna dividida4" = Table.TransformColumns(#"Coluna dividida3", {{"item_discount", each _ / 1000000, Currency.Type}}),
+				    #"Coluna dividida5" = Table.TransformColumns(#"Coluna dividida4", {{"sales_per_customer", each _ / 1000000, Currency.Type}}),
+				    #"Coluna dividida6" = Table.TransformColumns(#"Coluna dividida5", {{"benefit_per_order", each _ / 1000000, Currency.Type}}),
+				    #"dGeografia Expandido" = Table.ExpandTableColumn(#"Coluna dividida6", "dGeografia", {"Índice"}, {"Índice"}),
+				    #"Colunas Removidas1" = Table.RemoveColumns(#"dGeografia Expandido",{"ID_Localidade"}),
+				    #"Outras Colunas Removidas1" = Table.SelectColumns(#"Colunas Removidas1",{"shipping_days_real", "shipping_days_scheduled", "late_delivery_risk", "customer_id", "order_date", "order_id", "product_card_id", "shipping_date", "shipping_mode", "delivery_delay_days", "Índice"}),
+				    #"Tipo Alterado2" = Table.TransformColumnTypes(#"Outras Colunas Removidas1",{{"shipping_days_real", Int64.Type}, {"shipping_days_scheduled", Int64.Type}, {"order_date", type date}, {"delivery_delay_days", Int64.Type}})
+				in
+				    #"Tipo Alterado2"
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Table
+

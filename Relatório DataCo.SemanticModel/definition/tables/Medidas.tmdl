@@ -1,0 +1,54 @@
+table Medidas
+	lineageTag: 518b85bd-676a-47d2-99d3-225f31048773
+
+	measure Despachos = COUNT(fVendas[order_id])
+		formatString: 0
+		lineageTag: 9679e842-2c43-4e17-a33d-c347be526cd4
+
+	measure TaxaAtraso(%) =
+			
+			DIVIDE((COUNTROWS(FILTER(fVendas, fVendas[late_delivery_risk] = "true"))),[Despachos])
+		lineageTag: 856f3746-a754-4f2b-8a95-d47ec0ca7fda
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure TaxaPontualidade(%) = DIVIDE((COUNTROWS(FILTER(fVendas, fVendas[late_delivery_risk] = "false"))),[Despachos])
+		lineageTag: e05847e4-20fb-4f66-96b3-1d8c1ddc3bb2
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Tempo de Entrega' = AVERAGE(fVendas[shipping_days_real])
+		formatString: 0
+		lineageTag: 0154deb5-4965-48cf-8bee-fc9dd0d717eb
+
+	measure 'Média Dias de Atraso' = CALCULATE(AVERAGE(fVendas[delivery_delay_days]),fVendas[delivery_delay_days] > 0)
+		formatString: 0
+		lineageTag: b92e2078-50ad-4958-8f5c-2979c661cd80
+
+	measure 'Máximo Dias Atraso' = MAX(fVendas[delivery_delay_days])
+		formatString: 0
+		lineageTag: 072c5a33-1bd0-4a27-b92f-581d6761f836
+
+	measure 'Média Delay Planejado/Real' = DIVIDE(AVERAGE(fVendas[shipping_days_real]),AVERAGE(fVendas[shipping_days_scheduled]))
+		lineageTag: 7ef4fee5-cf06-4f11-a173-16d7d1cfc0db
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Column
+		isHidden
+		formatString: 0
+		lineageTag: 20ab0a31-c05b-4f01-a064-a645a07d9203
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Column]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Medidas = calculated
+		mode: import
+		source = Row("Column", BLANK())
+
+	annotation PBI_Id = 3f0e5c3873284e0dbe57e4e7e86e0e9d
+
+	annotation 436ba87b-9c83-4389-a31b-ebd06a36be98 = {"Expression":""}
+

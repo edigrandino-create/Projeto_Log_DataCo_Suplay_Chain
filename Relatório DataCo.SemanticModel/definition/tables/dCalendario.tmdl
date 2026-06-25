@@ -1,0 +1,31 @@
+table dCalendario
+	lineageTag: 69d85000-3101-46c8-91d9-ccaf2e367a2e
+
+	column Date
+		formatString: General Date
+		lineageTag: c42d89dd-61d6-4b7a-aa49-d3182ac850db
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Date]
+
+		variation Variation
+			isDefault
+			relationship: c8b247f0-8154-4191-aaa9-5b6346ed1a2f
+			defaultHierarchy: LocalDateTable_8da470b0-9ba8-4ec8-a7a2-77b40a5137eb.'Hierarquia de datas'
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dCalendario = calculated
+		mode: import
+		source =
+				
+				VAR _MinAno = YEAR(MIN('fVendas'[order_date]))
+				VAR _MaxAno = YEAR(MAX('fVendas'[order_date]))
+				RETURN
+				CALENDAR(
+				    DATE(_MinAno, 1, 1),
+				    DATE(_MaxAno, 12, 31)
+				)
+
+	annotation PBI_Id = 918e65ed22334576b3355b61517ea1c2
+

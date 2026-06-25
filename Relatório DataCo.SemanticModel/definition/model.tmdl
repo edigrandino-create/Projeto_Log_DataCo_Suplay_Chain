@@ -1,0 +1,25 @@
+model Model
+	culture: pt-BR
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: pt-BR
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_QueryOrder = ["fVendas","dProduto","dCliente","dGeografia"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table fVendas
+ref table DateTableTemplate_2c1e01f7-88f8-449c-98ad-02ad18e61eed
+ref table dProduto
+ref table dCliente
+ref table dGeografia
+ref table dCalendario
+ref table LocalDateTable_8da470b0-9ba8-4ec8-a7a2-77b40a5137eb
+ref table Medidas
+
+ref cultureInfo pt-BR
+

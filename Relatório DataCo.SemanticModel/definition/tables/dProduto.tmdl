@@ -1,0 +1,81 @@
+table dProduto
+	lineageTag: e766f36f-df0a-44ba-84ad-f8c81075161e
+
+	column category_id
+		dataType: int64
+		formatString: 0
+		lineageTag: ff73aaa4-1955-4422-a671-47435c1fc91e
+		summarizeBy: none
+		sourceColumn: category_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column category_name
+		dataType: string
+		lineageTag: d6bebe7e-628d-48b3-992e-6610d5e0fdc1
+		summarizeBy: none
+		sourceColumn: category_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column department_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 42ef17b9-97a1-4813-9686-e53db46eed2c
+		summarizeBy: none
+		sourceColumn: department_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column department_name
+		dataType: string
+		lineageTag: da8ff782-b827-4db7-8644-ccde19bd9fc4
+		summarizeBy: none
+		sourceColumn: department_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_card_id
+		dataType: int64
+		formatString: 0
+		lineageTag: d2e8bb51-326b-46c2-94ef-ef808ec55526
+		summarizeBy: none
+		sourceColumn: product_card_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_name
+		dataType: string
+		lineageTag: 1df32af1-0e46-4ae5-9b78-1ef03df13aab
+		summarizeBy: none
+		sourceColumn: product_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_price
+		dataType: int64
+		formatString: 0
+		lineageTag: 2f608a07-7648-4a88-a87f-15ae8dcc3c98
+		summarizeBy: none
+		sourceColumn: product_price
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dProduto = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents("C:\Users\edigr\Downloads\DataCoSupplyChain_LIMPO.csv"),[Delimiter=",", Columns=44, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+				    #"Cabeçalhos Promovidos" = Table.PromoteHeaders(Fonte, [PromoteAllScalars=true]),
+				    #"Tipo Alterado" = Table.TransformColumnTypes(#"Cabeçalhos Promovidos",{{"payment_type", type text}, {"shipping_days_real", Int64.Type}, {"shipping_days_scheduled", Int64.Type}, {"benefit_per_order", Int64.Type}, {"sales_per_customer", Int64.Type}, {"delivery_status", type text}, {"late_delivery_risk", type logical}, {"category_id", Int64.Type}, {"category_name", type text}, {"customer_city", type text}, {"customer_country", type text}, {"customer_first_name", type text}, {"customer_id", Int64.Type}, {"customer_segment", type text}, {"customer_state", type text}, {"customer_street", type text}, {"department_id", Int64.Type}, {"department_name", type text}, {"latitude", Int64.Type}, {"longitude", Int64.Type}, {"market", type text}, {"order_city", type text}, {"order_country", type text}, {"order_customer_id", Int64.Type}, {"order_date", type date}, {"order_id", Int64.Type}, {"item_discount", Int64.Type}, {"item_discount_rate", Int64.Type}, {"item_product_price", Int64.Type}, {"item_profit_ratio", Int64.Type}, {"item_quantity", Int64.Type}, {"sales", Int64.Type}, {"item_total", Int64.Type}, {"order_profit", Int64.Type}, {"order_region", type text}, {"order_state", type text}, {"order_status", type text}, {"product_card_id", Int64.Type}, {"product_category_id", Int64.Type}, {"product_name", type text}, {"product_price", Int64.Type}, {"shipping_date", type date}, {"shipping_mode", type text}, {"delivery_delay_days", Int64.Type}}),
+				    #"Colunas Removidas" = Table.RemoveColumns(#"Tipo Alterado",{"payment_type", "customer_street", "customer_state", "item_product_price", "item_profit_ratio", "order_status", "product_category_id", "customer_city", "customer_country", "latitude", "longitude", "order_customer_id", "delivery_status"}),
+				    #"Personalização Adicionada" = Table.AddColumn(#"Colunas Removidas", "ID_Localidade", each [order_city] & "-" & [order_state]),
+				    #"Outras Colunas Removidas" = Table.SelectColumns(#"Personalização Adicionada",{"category_id", "category_name", "department_id", "department_name", "product_card_id", "product_name", "product_price"}),
+				    #"Duplicatas Removidas" = Table.Distinct(#"Outras Colunas Removidas", {"product_card_id"})
+				in
+				    #"Duplicatas Removidas"
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Table
+
